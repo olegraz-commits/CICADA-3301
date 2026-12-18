@@ -1,0 +1,661 @@
+
+:root {
+  --bg: #080909;
+  --panel: #0e1110;
+  --green: #8dbb9a;
+  --red: #9e3434;
+  --white: #e4e7e4;
+  --muted: #737d76;
+  --border: #26312a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 50% 40%,
+      #18201b 0%,
+      #0b0e0c 40%,
+      #070808 100%
+    );
+  color: var(--white);
+  font-family: 'Share Tech Mono', monospace;
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* ФОНОВЫЕ ЭФФЕКТЫ */
+
+.noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .045;
+  z-index: 10;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: .12;
+  background: repeating-linear-gradient(
+    transparent 0px,
+    transparent 3px,
+    #000 4px
+  );
+}
+
+/* ВЕРХНЯЯ ПАНЕЛЬ */
+
+.topbar {
+  height: 66px;
+  padding: 0 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #222b25;
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 3px;
+  font-size: 15px;
+}
+
+.brand b {
+  color: var(--red);
+}
+
+.brand-symbol {
+  color: var(--red);
+  font-size: 25px;
+}
+
+.system-status {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 7px;
+  box-shadow: 0 0 10px var(--green);
+  animation: blink 2s infinite;
+}
+
+/* ОСНОВНАЯ ОБЛАСТЬ */
+
+main {
+  min-height: calc(100vh - 116px);
+}
+
+.screen {
+  display: none;
+  min-height: inherit;
+  animation: appear .5s ease;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ГЛАВНАЯ СТРАНИЦА */
+
+#home {
+  justify-content: center;
+  align-items: center;
+  padding: 55px 20px;
+}
+
+.hero {
+  text-align: center;
+  max-width: 700px;
+  width: 100%;
+}
+
+.eyebrow {
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+}
+
+.cicada-logo {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 25px;
+  color: #b6c4b8;
+  filter: drop-shadow(0 0 15px #8dbb9a33);
+  animation: float 5s ease-in-out infinite;
+}
+
+.cicada-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+h1 {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(38px, 8vw, 72px);
+  letter-spacing: 8px;
+  font-weight: 400;
+}
+
+h1 span {
+  color: var(--red);
+}
+
+.subtitle {
+  color: var(--green);
+  font-size: 15px;
+  letter-spacing: 8px;
+  margin-top: 8px;
+}
+
+.hero-description {
+  color: #8a928b;
+  font-size: 12px;
+  line-height: 2.2;
+  letter-spacing: 1px;
+  margin: 35px 0;
+}
+
+.divider {
+  height: 1px;
+  max-width: 270px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--red),
+    transparent
+  );
+  margin: 0 auto 30px;
+}
+
+/* КНОПКИ */
+
+.main-button {
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--white);
+  padding: 17px 25px;
+  min-width: 240px;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.main-button:hover {
+  background: #9e34341c;
+  box-shadow: 0 0 25px #9e343433;
+}
+
+.arrow {
+  color: var(--red);
+  margin-left: 15px;
+}
+
+.warning {
+  color: #626b64;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 22px;
+}
+
+/* ИГРОВОЙ ЭКРАН */
+
+#game {
+  justify-content: center;
+  padding: 55px 20px;
+}
+
+.game-container {
+  width: 100%;
+  max-width: 850px;
+}
+
+.game-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.game-heading h2 {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.game-heading h2 span {
+  color: var(--red);
+}
+
+.game-heading .eyebrow {
+  margin-bottom: 10px;
+}
+
+.text-button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--red);
+}
+
+/* ПРОГРЕСС */
+
+.progress-section {
+  margin-bottom: 25px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  height: 3px;
+  background: #252e28;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--red);
+  transition: width .5s;
+  box-shadow: 0 0 10px #9e343466;
+}
+
+/* ТЕРМИНАЛ */
+
+.terminal {
+  border: 1px solid var(--border);
+  background: #0a0d0b;
+  box-shadow: 0 15px 50px #0008;
+}
+
+.terminal-header {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 13px;
+  background: #121714;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.terminal-circles {
+  display: flex;
+  gap: 5px;
+}
+
+.terminal-circles i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #743b39;
+}
+
+.terminal-circles i:nth-child(2) {
+  background: #897a3e;
+}
+
+.terminal-circles i:nth-child(3) {
+  background: #577c5b;
+}
+
+.terminal-lock {
+  margin-left: auto;
+  color: var(--red);
+}
+
+.terminal-content {
+  padding: 30px;
+}
+
+.terminal-line {
+  font-size: 13px;
+  line-height: 2;
+  color: #d3d8d3;
+}
+
+.green {
+  color: var(--green);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ЗАШИФРОВАННЫЙ ТЕКСТ */
+
+.message-label {
+  color: #77847a;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 30px 0 15px;
+}
+
+.binary-message {
+  color: var(--green);
+  font-size: clamp(13px, 2.5vw, 18px);
+  line-height: 2;
+  letter-spacing: 2px;
+  overflow-wrap: anywhere;
+  padding: 20px;
+  background: #101914;
+  border-left: 2px solid var(--green);
+  min-height: 75px;
+}
+
+/* ПОЛЕ ОТВЕТА */
+
+.input-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #536a58;
+  gap: 12px;
+}
+
+.input-prefix {
+  color: var(--red);
+  font-size: 20px;
+}
+
+.input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--green);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.input-row input::placeholder {
+  color: #4b584e;
+}
+
+.submit-button {
+  background: transparent;
+  border: 1px solid var(--red);
+  padding: 10px 15px;
+  color: var(--white);
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.submit-button:hover {
+  background: #9e343422;
+}
+
+/* ОТВЕТ СИСТЕМЫ */
+
+.feedback {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 18px;
+}
+
+.feedback.success {
+  color: var(--green);
+}
+
+.feedback.error {
+  color: #d46b6b;
+}
+
+/* ПОДСКАЗКИ */
+
+.hint-area {
+  margin-top: 20px;
+}
+
+.hint-button {
+  border: none;
+  background: transparent;
+  color: var(--red);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#hintText {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+/* АРХИВ */
+
+.archive {
+  margin-top: 35px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  background: #0a0d0b;
+}
+
+.archive-heading {
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.archive-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.archive-word {
+  color: var(--green);
+  background: #101914;
+  border: 1px solid #314538;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.archive-empty {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ПОДВАЛ ИГРЫ */
+
+.game-footer {
+  display: flex;
+  justify-content: space-between;
+  color: #515c54;
+  font-size: 10px;
+  margin-top: 35px;
+  letter-spacing: 1px;
+}
+
+/* ФИНАЛ */
+
+#ending {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.ending-content {
+  max-width: 700px;
+}
+
+.ending-content h2 {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(24px, 6vw, 45px);
+  font-weight: 400;
+  margin: 20px 0;
+}
+
+.ending-content h2 span {
+  color: var(--red);
+}
+
+.ending-content p {
+  color: var(--green);
+  line-height: 2;
+  font-size: 15px;
+}
+
+.final-symbol {
+  color: var(--red);
+  font-size: 80px;
+  margin: 25px 0;
+  text-shadow: 0 0 35px #9e343455;
+}
+
+.final-message {
+  color: var(--green);
+  letter-spacing: 4px;
+  margin: 30px 0;
+  font-size: 12px;
+}
+
+/* ОБЩИЙ ПОДВАЛ */
+
+footer {
+  min-height: 50px;
+  border-top: 1px solid #202822;
+  padding: 15px 6%;
+  display: flex;
+  justify-content: space-between;
+  color: #515a53;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* АНИМАЦИИ */
+
+@keyframes blink {
+  50% {
+    opacity: .3;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* МОБИЛЬНАЯ ВЕРСИЯ */
+
+@media (max-width: 600px) {
+
+  .topbar {
+    padding: 0 5%;
+  }
+
+  .brand {
+    font-size: 12px;
+  }
+
+  .system-status {
+    font-size: 9px;
+  }
+
+  .cicada-logo {
+    width: 120px;
+    height: 120px;
+  }
+
+  h1 {
+    letter-spacing: 4px;
+  }
+
+  .subtitle {
+    letter-spacing: 5px;
+  }
+
+  .terminal-content {
+    padding: 18px;
+  }
+
+  .game-heading {
+    gap: 10px;
+  }
+
+  .game-heading h2 {
+    font-size: 19px;
+  }
+
+  .game-footer {
+    font-size: 8px;
+    gap: 10px;
+  }
+
+  footer {
+    font-size: 8px;
+    gap: 10px;
+  }
+
+  .input-row {
+    flex-wrap: wrap;
+  }
+
+  .input-row input {
+    width: 50%;
+  }
+
+  .archive {
+    padding: 15px;
+  }
+
+}
