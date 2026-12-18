@@ -64,6 +64,210 @@ const hintText = document.getElementById("hintText");
 const wordArchive = document.getElementById("wordArchive");
 const finalMessageElement = document.getElementById("finalMessage");
 
+// ФОНОВАЯ МУЗЫКА
+
+let audioContext = null;
+let masterGain = null;
+let musicEnabled = false;
+let musicTimer = null;
+let dronesStarted = false;
+
+const musicNotes = [
+  110, 164.81, 146.83, 196,
+  130.81, 174.61, 146.83, 220
+];
+
+let noteIndex = 0;
+
+// Создаём кнопку звука автоматически
+
+const soundButton = document.createElement("button");
+
+soundButton.id = "soundToggle";
+soundButton.type = "button";
+soundButton.textContent = "SOUND: OFF";
+
+soundButton.style.cssText = `
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  padding: 12px 18px;
+  background: #101914;
+  color: #8dbb9a;
+  border: 1px solid #54745e;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(80, 150, 100, 0.15);
+`;
+
+document.body.appendChild(soundButton);
+
+// Создание аудиосистемы
+
+function createAudioSystem() {
+  if (audioContext) return;
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    soundButton.textContent = "AUDIO UNAVAILABLE";
+    soundButton.disabled = true;
+    return;
+  }
+
+  audioContext = new AudioContextClass();
+
+  masterGain = audioContext.createGain();
+  masterGain.gain.value = 0;
+
+  masterGain.connect(audioContext.destination);
+
+  // Низкий фоновый гул
+
+  const drone1 = audioContext.createOscillator();
+  const droneGain1 = audioContext.createGain();
+
+  drone1.type = "sine";
+  drone1.frequency.value = 55;
+
+  droneGain1.gain.value = 0.13;
+
+  drone1.connect(droneGain1);
+  droneGain1.connect(masterGain);
+  drone1.start();
+
+  // Второй синтезаторный слой
+
+  const drone2 = audioContext.createOscillator();
+  const droneGain2 = audioContext.createGain();
+
+  drone2.type = "triangle";
+  drone2.frequency.value = 82.41;
+
+  droneGain2.gain.value = 0.035;
+
+  drone2.connect(droneGain2);
+  droneGain2.connect(masterGain);
+  drone2.start();
+
+  // Медленная модуляция
+
+  const lfo = audioContext.createOscillator();
+  const lfoGain = audioContext.createGain();
+
+  lfo.type = "sine";
+  lfo.frequency.value = 0.08;
+  lfoGain.gain.value = 5;
+
+  lfo.connect(lfoGain);
+  lfoGain.connect(drone2.frequency);
+
+  lfo.start();
+
+  dronesStarted = true;
+}
+
+// Воспроизведение отдельной ноты
+
+function playAmbientNote() {
+  if (!musicEnabled || !audioContext) return;
+
+  const now = audioContext.currentTime;
+  const frequency = musicNotes[noteIndex];
+
+  noteIndex = (noteIndex + 1) % musicNotes.length;
+
+  const oscillator = audioContext.createOscillator();
+  const noteGain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+
+  noteGain.gain.setValueAtTime(0.0001, now);
+  noteGain.gain.exponentialRampToValueAtTime(0.035, now + 0.25);
+  noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+
+  oscillator.connect(noteGain);
+  noteGain.connect(masterGain);
+
+  oscillator.start(now);
+  oscillator.stop(now + 2.6);
+
+  musicTimer = setTimeout(playAmbientNote, 2200);
+}
+
+// Включение музыки
+
+async function startMusic() {
+  createAudioSystem();
+
+  if (!audioContext || musicEnabled) return;
+
+  musicEnabled = true;
+
+  try {
+    await audioContext.resume();
+  } catch (error) {
+    console.log("Audio could not start:", error);
+    musicEnabled = false;
+    return;
+  }
+
+  masterGain.gain.cancelScheduledValues(
+    audioContext.currentTime
+  );
+
+  masterGain.gain.setTargetAtTime(
+    0.35,
+    audioContext.currentTime,
+    1.2
+  );
+
+  soundButton.textContent = "SOUND: ON";
+
+  if (!musicTimer) {
+    playAmbientNote();
+  }
+}
+
+// Выключение музыки
+
+function stopMusic() {
+  if (!audioContext || !musicEnabled) return;
+
+  musicEnabled = false;
+
+  clearTimeout(musicTimer);
+  musicTimer = null;
+
+  masterGain.gain.cancelScheduledValues(
+    audioContext.currentTime
+  );
+
+  masterGain.gain.setTargetAtTime(
+    0,
+    audioContext.currentTime,
+    0.5
+  );
+
+  soundButton.textContent = "SOUND: OFF";
+}
+
+// Кнопка управления звуком
+
+soundButton.addEventListener("click", () => {
+  if (musicEnabled) {
+    stopMusic();
+  } else {
+    startMusic();
+  }
+});
+
 // СОХРАНЕНИЕ ПРОГРЕССА
 
 function getSavedProgress() {
@@ -262,6 +466,8 @@ function showEnding() {
 // КНОПКИ
 
 startBtn.addEventListener("click", () => {
+  startMusic();
+
   if (currentLevel >= levels.length) {
     showEnding();
     return;
